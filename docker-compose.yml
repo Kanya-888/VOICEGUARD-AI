@@ -1,0 +1,50 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: voiceguard_backend
+    ports:
+      - "8000:8000"
+    environment:
+      - PROJECT_NAME=VoiceGuard AI
+      - DATABASE_URL=postgresql://voiceguard:voiceguard123@db:5432/voiceguard_db
+      - ENVIRONMENT=production
+    volumes:
+      - uploads_data:/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: voiceguard_frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+
+  db:
+    image: postgres:15-alpine
+    container_name: voiceguard_db
+    environment:
+      POSTGRES_USER: voiceguard
+      POSTGRES_PASSWORD: voiceguard123
+      POSTGRES_DB: voiceguard_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U voiceguard -d voiceguard_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
+  uploads_data:
