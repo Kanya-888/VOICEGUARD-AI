@@ -202,4 +202,4 @@ This builds and launches:
 ---
 
 ## 📄 License
-This project is licensed under the [MIT License](LICENSE).
+Distributed under the MIT License. Created by Palvadi Kanya Kusuma Priya.
